@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>CodexTaskbar</AssemblyName>
     <RootNamespace>CodexTaskbar</RootNamespace>
-    <Version>1.0.6</Version>
+    <Version>1.0.7</Version>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
