@@ -6,12 +6,12 @@ namespace CodexTaskbar;
 internal sealed class UsagePanel : Form
 {
     private const int LogicalWidth = 320;
-    private const int LogicalHeight = 226;
-    private const int HeaderHeight = 44;
-    private const int CardTop = 52;
+    private const int LogicalHeight = 252;
+    private const int HeaderHeight = 70;
+    private const int CardTop = 78;
     private const int CardHeight = 64;
     private const int CardGap = 8;
-    private const int FooterTop = 196;
+    private const int FooterTop = 222;
 
     private static readonly Color BackgroundTop = Color.FromArgb(35, 35, 39);
     private static readonly Color BackgroundBottom = Color.FromArgb(21, 21, 24);
@@ -32,12 +32,15 @@ internal sealed class UsagePanel : Form
     private readonly Font _chipFont = new("Segoe UI", 7f, FontStyle.Bold, GraphicsUnit.Point);
     private readonly Font _buttonFont = new("Microsoft YaHei UI", 8f, FontStyle.Regular, GraphicsUnit.Point);
     private readonly System.Windows.Forms.Timer _outsideTimer;
+    private readonly ToolTip _accountToolTip = new() { ShowAlways = true };
 
     private UsageSnapshot? _snapshot;
     private string? _error;
     private bool _loading;
     private bool _hoverRefresh;
     private bool _mouseWasDown;
+    private bool _hoverAccount;
+    private Rectangle _accountRect;
     private Rectangle _refreshRect;
     private int _reservedBottom;
     private DateTime _shownAt = DateTime.MinValue;
@@ -103,6 +106,8 @@ internal sealed class UsagePanel : Form
     {
         _snapshot = snapshot;
         _error = null;
+        _accountToolTip.Hide(this);
+        _hoverAccount = false;
         Invalidate();
     }
 
@@ -203,6 +208,8 @@ internal sealed class UsagePanel : Form
         else
         {
             _outsideTimer.Stop();
+            _accountToolTip.Hide(this);
+            _hoverAccount = false;
             LastHiddenAt = DateTime.UtcNow;
         }
     }
@@ -222,6 +229,20 @@ internal sealed class UsagePanel : Form
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        var hoverAccount = _accountRect.Contains(e.Location);
+        if (hoverAccount != _hoverAccount)
+        {
+            _hoverAccount = hoverAccount;
+            if (hoverAccount && !string.IsNullOrWhiteSpace(_snapshot?.Email))
+            {
+                _accountToolTip.Show(_snapshot.Email, this, e.X, _accountRect.Bottom + 4, 10000);
+            }
+            else
+            {
+                _accountToolTip.Hide(this);
+            }
+        }
+
         var hover = _refreshRect.Contains(e.Location);
         if (hover != _hoverRefresh)
         {
@@ -234,6 +255,8 @@ internal sealed class UsagePanel : Form
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
+        _hoverAccount = false;
+        _accountToolTip.Hide(this);
         if (_hoverRefresh)
         {
             _hoverRefresh = false;
@@ -339,6 +362,26 @@ internal sealed class UsagePanel : Form
             Rectangle.Round(chipRect),
             AccentColor,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+
+        var accountFlags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter
+            | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+        TextRenderer.DrawText(
+            g,
+            "账号",
+            _footerFont,
+            new Rectangle((int)padX, (int)(42 * s), (int)(34 * s), (int)(20 * s)),
+            MutedColor,
+            accountFlags);
+
+        _accountRect = Rectangle.Round(new RectangleF(padX + 36 * s, 42 * s, width - padX * 2 - 36 * s, 20 * s));
+        var email = _snapshot?.Email;
+        TextRenderer.DrawText(
+            g,
+            string.IsNullOrWhiteSpace(email) ? (_snapshot == null ? "尚未获取" : "邮箱未知") : email,
+            _footerFont,
+            _accountRect,
+            string.IsNullOrWhiteSpace(email) ? MutedColor : ValueColor,
+            accountFlags | TextFormatFlags.EndEllipsis);
 
         using var headerLine = new Pen(Color.FromArgb(20, 255, 255, 255), 1f);
         g.DrawLine(headerLine, padX, HeaderHeight * s, width - padX, HeaderHeight * s);
@@ -529,6 +572,16 @@ internal sealed class UsagePanel : Form
         }
 
         return local.ToString("M/d HH:mm");
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _accountToolTip.Dispose();
+        }
+
+        base.Dispose(disposing);
     }
 
     private static GraphicsPath RoundedRect(RectangleF rect, float radius)

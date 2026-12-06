@@ -73,7 +73,7 @@ internal sealed class UsageService
                     : $"额度接口 HTTP {(int)resp.StatusCode}");
             }
 
-            return Parse(body);
+            return Parse(body, CodexAuth.ReadEmail(auth));
         }
     }
 
@@ -90,13 +90,14 @@ internal sealed class UsageService
         return await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
     }
 
-    private static UsageSnapshot Parse(string json)
+    private static UsageSnapshot Parse(string json, string? fallbackEmail)
     {
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
 
         var planType = GetString(root, "plan_type") ?? "";
         var email = GetString(root, "email");
+        email = string.IsNullOrWhiteSpace(email) ? fallbackEmail : email;
 
         var primary = default(WindowInfo);
         var secondary = default(WindowInfo);

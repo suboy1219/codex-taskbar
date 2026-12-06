@@ -150,6 +150,37 @@ internal static class CodexAuth
         }
     }
 
+    public static string? ReadEmail(AuthToken token) =>
+        ReadEmailFromJwt(token.IdToken) ?? ReadEmailFromJwt(token.AccessToken);
+
+    private static string? ReadEmailFromJwt(string? jwt)
+    {
+        if (string.IsNullOrWhiteSpace(jwt))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var doc = JsonDocument.Parse(Base64UrlDecode(jwt.Split('.')[1]));
+            var root = doc.RootElement;
+            var email = GetString(root, "email");
+            if (string.IsNullOrWhiteSpace(email)
+                && root.TryGetProperty("https://api.openai.com/profile", out var profile)
+                && profile.ValueKind == JsonValueKind.Object)
+            {
+                email = GetString(profile, "email");
+            }
+
+            return string.IsNullOrWhiteSpace(email) ? null : email.Trim();
+        }
+        catch
+        {
+            // Account display is optional; malformed claims must not break usage fetching.
+            return null;
+        }
+    }
+
     private static string? ReadAccountIdFromJwt(string jwt)
     {
         try
