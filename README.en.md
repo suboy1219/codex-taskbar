@@ -22,6 +22,8 @@ Run the downloaded `CodexTaskbar.exe` directly; no separate .NET runtime is requ
 | :---: | :---: | :---: |
 | <img src="docs/panel.png" alt="Usage panel" width="320"> | <img src="docs/strip.png" alt="Status pill" width="160"> | <img src="docs/docked.png" alt="Docked tab" width="120"> |
 
+> The account, quota, and update time in these screenshots are fictional demo data. No real email or usage is shown.
+
 ## Features
 
 - Tray icon: a large number showing the remaining percentage of the 5-hour window, adapting automatically to the Windows taskbar's light / dark theme, with a thin color-coded progress bar (green / orange / red)
@@ -74,4 +76,4 @@ D:\github\codex-taskbar\dist\CodexTaskbar.exe --check D:\github\codex-taskbar\us
 
 ## Check for updates
 
-Right-click the system tray icon and choose **Help → Check for updates** (帮助 → 检测更新). The app compares its version with the latest stable GitHub release and offers to open the release page when an update is available. It also reports missing releases and connection errors.
+Right-click the system tray icon and choose **Help → Check for updates** (帮助 → 检测更新). The app compares its version with the latest stable GitHub release and offers to open the release page when an update is available. It also reports missing releases and connection errors. **Help → GitHub project page** opens the source repository directly.
