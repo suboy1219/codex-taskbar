@@ -1,5 +1,7 @@
 # Codex 托盘用量
 
+**Codex Taskbar is a Windows system tray usage monitor for Codex, showing remaining five-hour and weekly limits, reset times and a floating usage indicator.**
+
 官网: [https://suboy1219.github.io/suboy](https://suboy1219.github.io/suboy)
 
 [English](README.en.md) | 简体中文
